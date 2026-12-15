@@ -21,14 +21,26 @@ From root directory:
 
 The portable AppImage script mentioned in earlier versions is not in
 the repository at the moment. The AppImage scripts expect HC and
-ConMan to have been built with `make all` in the root directory; they
-have not been re-tested after the switch to git submodules.
+ConMan to have been built with `make all` in the root directory.
+
+The AppImage bundles GMT 6 from the build system: the `gmt`
+executable with its libraries, the GMT share directory including the
+GSHHG coastlines and DCW borders (about 100 MB), and the supplements
+plugin. GMT 4 is no longer bundled. In December 2026, the AppImage was
+built on Ubuntu 24.04 with GMT 6.5.0, and the HC module ran and
+plotted with the bundled GMT while the system GMT was removed
+(`test/gui_smoke_test.py hc` run with the AppImage's environment).
+The other modules were not tested in the AppImage.
 
 ## Output
 
 - `seatree.exe` - Main AppImage (works on modern Linux)
 
 ## Requirements
+
+On the build system: GMT 6 with the coastline and border data
+(`sudo apt-get install gmt gmt-gshhg gmt-dcw`) and the GTK 4
+development files (`libgtk-4-dev`).
 
 Build tools are downloaded automatically:
 - linuxdeploy-x86_64.AppImage

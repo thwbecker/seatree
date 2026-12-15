@@ -33,6 +33,13 @@ check_tools() {
         echo "Downloaded and made executable: linuxdeploy-plugin-gtk.sh"
     fi
 
+    # GMT 6 is bundled from the build system
+    if ! command -v gmt >/dev/null 2>&1 || ! gmt --version 2>/dev/null | grep -q '^6'; then
+        echo "Error: GMT 6 not found on build system (gmt --version)."
+        echo "Please install: sudo apt-get install gmt gmt-gshhg gmt-dcw"
+        exit 1
+    fi
+
     # Check if system has GTK4 installed
     if ! pkg-config --exists gtk4; then
         echo "Error: GTK4 development libraries not found on build system."
@@ -103,15 +110,19 @@ prepare_appdir() {
         fi
     done
 
-    # Copy GMT and NetCDF if they exist
-    if [ -d "../gmt-4.5.18" ]; then
-        echo "Copying GMT..."
-        cp -r ../gmt-4.5.18 "$appdir/usr/share/seatree/"
-    fi
-
-    if [ -d "../netcdf-c-4.9.3-rc1" ]; then
-        echo "Copying NetCDF..."
-        cp -r ../netcdf-c-4.9.3-rc1 "$appdir/usr/share/seatree/"
+    # Bundle GMT 6 from the build system: the gmt executable and its
+    # libraries are deployed by linuxdeploy (see main), here we copy
+    # the share directory (with the coastlines, -L follows the links
+    # to the GSHHG and DCW packages) and the supplements plugin
+    echo "Copying GMT 6 share directory and plugins..."
+    local gmt_share gmt_plugins
+    gmt_share=$(gmt --show-sharedir)
+    gmt_plugins=$(gmt --show-plugindir)
+    mkdir -p "$appdir/usr/share/gmt"
+    cp -rL "$gmt_share"/. "$appdir/usr/share/gmt/"
+    if [ -d "$gmt_plugins" ]; then
+        mkdir -p "$appdir/usr/lib/gmt/plugins"
+        cp -L "$gmt_plugins"/*.so "$appdir/usr/lib/gmt/plugins/" 2>/dev/null || true
     fi
 
     # Update configuration paths for AppImage
@@ -121,17 +132,17 @@ prepare_appdir() {
         # This matches paths like /any/path/seatree.dev/seatree.dev/... regardless of prefix
         for xmlfile in "$appdir/usr/share/seatree/python3/conf"/*.xml "$appdir/usr/share/seatree/python3/conf"/*/*.xml; do
             if [ -f "$xmlfile" ]; then
-                sed -i 's|[^<>]*seatree\.dev/seatree\.dev/python3/seatree/modules/|/tmp/__APPIMAGE_RUNTIME__/python3/seatree/modules/|g; s|[^<>]*seatree\.dev/seatree\.dev/modules/|/tmp/__APPIMAGE_RUNTIME__/modules/|g; s|[^<>]*seatree\.dev/seatree\.dev/gmt-[^<>/]*/bin|/tmp/__APPIMAGE_RUNTIME__/gmt-4.5.18/bin|g' "$xmlfile"
+                sed -i 's|[^<>]*seatree\.dev/seatree\.dev/python3/seatree/modules/|/tmp/__APPIMAGE_RUNTIME__/python3/seatree/modules/|g; s|[^<>]*seatree\.dev/seatree\.dev/modules/|/tmp/__APPIMAGE_RUNTIME__/modules/|g' "$xmlfile"
             fi
         done
 
         echo "Replaced hardcoded paths with placeholders using suffix matching"
     fi
 
-    # Create the netcdf symlinks during build
-    if [ -f "$appdir/usr/share/seatree/netcdf-c-4.9.3-rc1/lib/libnetcdf.so.22" ]; then
-        ln -sf libnetcdf.so.22 "$appdir/usr/share/seatree/netcdf-c-4.9.3-rc1/lib/libnetcdf.so.7"
-        ln -sf libnetcdf.so.22 "$appdir/usr/share/seatree/netcdf-c-4.9.3-rc1/lib/libnetcdf.so.19"
+    # empty GMT path in the configuration: gmt is found in the PATH,
+    # which includes the bundled usr/bin
+    if [ -f "$appdir/usr/share/seatree/python3/conf/conf.xml" ]; then
+        sed -i 's|<gmtPath>[^<]*</gmtPath>|<gmtPath/>|' "$appdir/usr/share/seatree/python3/conf/conf.xml"
     fi
 }
 
@@ -148,20 +159,16 @@ HERE="$(dirname "$(dirname "$(readlink -f "${0}")")")"
 # Set up environment variables for SEATREE
 export APPDIR="$HERE"
 export SEATREE="$HERE/usr/share/seatree"
-export GMT4HOME="$HERE/usr/share/seatree/gmt-4.5.18"
-export GMTHOME="$GMT4HOME"
-export GMT_GSHHG_DATA="$GMT4HOME/gshhg-gmt-2.3.7"
-export NETCDFHOME="$HERE/usr/share/seatree/netcdf-c-4.9.3-rc1"
 export ARCH="x86_64"
+export GMTVERSION=6
 
-# Set up GMT environment variables
-export GMT_SHAREDIR="$GMT4HOME/share"
-export GMT_DATADIR="$GMT4HOME/share"
-export GMT_FONTPATH="$GMT4HOME/share/pslib"
+# bundled GMT 6: executable in usr/bin, libraries in usr/lib, share
+# directory with the coastlines in usr/share/gmt
+export GMT_SHAREDIR="$HERE/usr/share/gmt"
 
-# Set up library paths - NetCDF lib MUST come first for GMT binaries to find libnetcdf.so.19
-export LD_LIBRARY_PATH="$NETCDFHOME/lib:$GMT4HOME/lib:$HERE/usr/lib:$LD_LIBRARY_PATH"
-export PATH="$HERE/usr/bin:$GMT4HOME/bin:$NETCDFHOME/bin:$PATH"
+# Set up library and executable paths
+export LD_LIBRARY_PATH="$HERE/usr/lib:$LD_LIBRARY_PATH"
+export PATH="$HERE/usr/bin:$PATH"
 
 # Set up Python path
 PYTHON_VERSION=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
@@ -179,8 +186,7 @@ if [ -d "$HERE/usr/share/seatree/python3/conf" ]; then
     # This catches paths regardless of where they were installed on build machine
     find "$HERE/usr/share/seatree/python3/conf" -name "*.xml" -exec sed -i \
         "s|[^<>]*seatree\\.dev/seatree\\.dev/python3/seatree/modules/|$HERE/usr/share/seatree/python3/seatree/modules/|g; \
-         s|[^<>]*seatree\\.dev/seatree\\.dev/modules/|$HERE/usr/share/seatree/modules/|g; \
-         s|[^<>]*seatree\\.dev/seatree\\.dev/gmt-[^<>/]*/bin|$HERE/usr/share/seatree/gmt-4.5.18/bin|g" {} \; 2>/dev/null || true
+         s|[^<>]*seatree\\.dev/seatree\\.dev/modules/|$HERE/usr/share/seatree/modules/|g" {} \; 2>/dev/null || true
 fi
 
 # Ensure GTK can find its modules and themes
@@ -264,20 +270,16 @@ HERE="$(dirname "$(readlink -f "${0}")")"
 # Set up environment variables for SEATREE
 export APPDIR="$HERE"
 export SEATREE="$HERE/usr/share/seatree"
-export GMT4HOME="$HERE/usr/share/seatree/gmt-4.5.18"
-export GMTHOME="$GMT4HOME"
-export GMT_GSHHG_DATA="$GMT4HOME/gshhg-gmt-2.3.7"
-export NETCDFHOME="$HERE/usr/share/seatree/netcdf-c-4.9.3-rc1"
 export ARCH="x86_64"
+export GMTVERSION=6
 
-# Set up GMT environment variables
-export GMT_SHAREDIR="$GMT4HOME/share"
-export GMT_DATADIR="$GMT4HOME/share"
-export GMT_FONTPATH="$GMT4HOME/share/pslib"
+# bundled GMT 6: executable in usr/bin, libraries in usr/lib, share
+# directory with the coastlines in usr/share/gmt
+export GMT_SHAREDIR="$HERE/usr/share/gmt"
 
-# Set up library paths - NetCDF lib MUST come first for GMT binaries to find libnetcdf.so.19
-export LD_LIBRARY_PATH="$NETCDFHOME/lib:$GMT4HOME/lib:$HERE/usr/lib:$LD_LIBRARY_PATH"
-export PATH="$HERE/usr/bin:$GMT4HOME/bin:$NETCDFHOME/bin:$PATH"
+# Set up library and executable paths
+export LD_LIBRARY_PATH="$HERE/usr/lib:$LD_LIBRARY_PATH"
+export PATH="$HERE/usr/bin:$PATH"
 
 # Set up Python path
 PYTHON_VERSION=$(python3 -c "import sys; print(f'{sys.version_info.major}.{sys.version_info.minor}')")
@@ -295,8 +297,7 @@ if [ -d "$HERE/usr/share/seatree/python3/conf" ]; then
     # This catches paths regardless of where they were installed on build machine
     find "$HERE/usr/share/seatree/python3/conf" -name "*.xml" -exec sed -i \
         "s|[^<>]*seatree\\.dev/seatree\\.dev/python3/seatree/modules/|$HERE/usr/share/seatree/python3/seatree/modules/|g; \
-         s|[^<>]*seatree\\.dev/seatree\\.dev/modules/|$HERE/usr/share/seatree/modules/|g; \
-         s|[^<>]*seatree\\.dev/seatree\\.dev/gmt-[^<>/]*/bin|$HERE/usr/share/seatree/gmt-4.5.18/bin|g" {} \; 2>/dev/null || true
+         s|[^<>]*seatree\\.dev/seatree\\.dev/modules/|$HERE/usr/share/seatree/modules/|g" {} \; 2>/dev/null || true
 fi
 
 # Ensure GTK can find its modules and themes
@@ -374,6 +375,8 @@ PYTHON_EOF
     ./linuxdeploy-x86_64.AppImage \
         --appdir "$appdir" \
         --executable "/usr/bin/python3" \
+        --executable "$(command -v gmt)" \
+        $(for f in "$appdir"/usr/lib/gmt/plugins/*.so; do [ -f "$f" ] && echo "--library $f"; done) \
         --desktop-file "$appdir/seatree.desktop" \
         --icon-file "$appdir/seatree.png" \
         --plugin gtk \
