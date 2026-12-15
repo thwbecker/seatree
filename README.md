@@ -1,6 +1,6 @@
 # SEATREE - Solid Earth Teaching and Research Environment
 
-**Thorsten Becker** - thwbecker@post.harvard.edu - 11/2026
+**Thorsten Becker** - thwbecker@post.harvard.edu - 12/2026
 
 SEATREE is a modular, graphical front end to a set of solid Earth
 research codes. It is meant for use in the classroom and for
