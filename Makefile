@@ -14,9 +14,10 @@
 #
 # HC is built without its GMT bindings (NO_GMT). SEATREE only uses the
 # ASCII output of the HC tools and converts it with the system GMT,
-# so no GMT 4 development files are needed. To build the GMT 4 based
-# HC tools as well, run make inside modules/mc/hc with GMT4HOME and
-# NETCDFHOME set, see modules/mc/hc/README.md.
+# so no GMT development files are needed. To build the GMT based HC
+# tools (sh_ana etc.) as well, run make inside modules/mc/hc; HC uses
+# GMT 6 by default (flags from gmt-config), see
+# modules/mc/hc/README.md.
 #
 HC_DIR = modules/mc/hc
 CONMAN_DIR = modules/mc/ConMan
@@ -83,8 +84,8 @@ SEISMO_VARS = CC="$(CC)" F77="$(F77)" F90="$(F90)" CFLAGS="$(SEATREE_CFLAGS)" \
 # $(HC_HOME) if that is set (a separate HC installation of the user).
 # Both are cleared here so that the submodule builds into its own
 # plain bin/, which is where the python side and the tests look.
-# With NO_GMT, the HC Makefile (7bb6d03 or later) includes sh_syn in
-# the all_no_gmt target.
+# With NO_GMT, the HC Makefile includes sh_syn in the all_no_gmt
+# target.
 HC_MAKE = $(MAKE) -C $(HC_DIR) ARCH= HC_HOME= CC=$(CC)
 HC_FLAGS = ADD_FLAGS=-DNO_GMT
 

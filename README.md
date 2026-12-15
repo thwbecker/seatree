@@ -109,8 +109,10 @@ the Makefile gains a target for its compiled code.
 - optional, for EQdyna: MPICH (`mpif90`) and NetCDF Fortran
   (`libnetcdff-dev`)
 
-HC is built without its own GMT bindings, so no GMT 4 development
-files are needed. The older GMT 4 route is described below.
+HC is built without its own GMT bindings, so no GMT development files
+are needed for SEATREE (HC's own GMT based tools, not used by
+SEATREE, now use GMT 6 by default). The older GMT 4 route is
+described below.
 
 ## Installation
 

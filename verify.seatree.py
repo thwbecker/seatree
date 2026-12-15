@@ -365,7 +365,11 @@ def main():
     # Check environment variables
     print_header("Environment Variables")
     seatree_home = check_env_var("SEATREE", result)
-    gmt4_home = check_env_var("GMT4HOME", result)
+    # GMT4HOME is only used for the optional GMT 4 route
+    if os.environ.get("GMTVERSION", "6") == "4":
+        gmt4_home = check_env_var("GMT4HOME", result)
+    else:
+        gmt4_home = None
     gmthome = check_env_var("GMTHOME", result)
     netcdf_home = check_env_var("NETCDFHOME", result, required=False)
 

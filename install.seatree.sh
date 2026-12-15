@@ -169,16 +169,13 @@ if [ -n "$MACH" ]; then
             # Get the bin directory, then go up one level to get GMT home
             GMT_BIN_DIR=$(dirname "$GMT_BIN")
             export GMTHOME=$(dirname "$GMT_BIN_DIR")
-            export GMT4HOME="$GMTHOME"  # For HC backward compatibility
             log_info "  -> Found GMT6 at: $GMT_BIN (GMTHOME=$GMTHOME)"
         elif [ -d "/usr/include/gmt" ] && [ -f "/usr/lib/x86_64-linux-gnu/libgmt.so" ]; then
             # Ubuntu/Debian system GMT6
             export GMTHOME="/usr"
-            export GMT4HOME="$GMTHOME"  # For HC backward compatibility
         elif [ -d "/usr/local/include/gmt" ] && [ -f "/usr/local/lib/libgmt.dylib" ]; then
             # macOS Homebrew GMT6
             export GMTHOME="/usr/local"
-            export GMT4HOME="$GMTHOME"
         else
             echo "ERROR: GMT6 not found in PATH, /usr, or /usr/local"
             echo "Please install GMT6 with: sudo apt-get install gmt gmt-dcw gmt-gshhg libgmt-dev"
@@ -290,15 +287,12 @@ elif [ "$GMTVERSION" == "6" ]; then
         # Get the bin directory, then go up one level to get GMT home
         GMT_BIN_DIR=$(dirname "$GMT_BIN")
         export GMTHOME=$(dirname "$GMT_BIN_DIR")
-        export GMT4HOME="$GMTHOME"  # For HC backward compatibility
     elif [ -d "/usr/include/gmt" ] && [ -f "/usr/lib/x86_64-linux-gnu/libgmt.so" ]; then
         # Ubuntu/Debian system GMT6
         export GMTHOME="/usr"
-        export GMT4HOME="$GMTHOME"  # For HC backward compatibility
     elif [ -d "/usr/local/include/gmt" ] && [ -f "/usr/local/lib/libgmt.dylib" ]; then
         # macOS Homebrew GMT6
         export GMTHOME="/usr/local"
-        export GMT4HOME="$GMTHOME"
     fi
 fi
 if [ -z "$NETCDFHOME" ]; then
