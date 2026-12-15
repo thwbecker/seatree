@@ -285,7 +285,7 @@ class Syn2D(Gtk.ApplicationWindow, Module):
         self.gmtPlotter.setColorbarHorizontal(1)
         self.gmtPlotter.setColorbarTriangles(1)
         self.gmtPlotter.setColorbarPos(3.5, -0.5)
-        self.gmtPlotter.setColorbarSize(5, 0.25)
+        self.gmtPlotter.setColorbarSize(5, 0.15)
         self.gmtPlotter.setColorbarInterval(0.25)
         self.gridRange = None
     def makeCheckerboardModel(self, xtot, dx, size):
@@ -392,7 +392,7 @@ class Syn2D(Gtk.ApplicationWindow, Module):
             self.gmtPlotter.setColorbarHorizontal(1)
             self.gmtPlotter.setColorbarTriangles(1)
             self.gmtPlotter.setColorbarPos(3.5, -0.5)
-            self.gmtPlotter.setColorbarSize(5, 0.25)
+            self.gmtPlotter.setColorbarSize(5, 0.15)
             self.gmtPlotter.setColorbarInterval(0.25)
             
             # initialize the PS file
@@ -675,7 +675,7 @@ class Syn2D(Gtk.ApplicationWindow, Module):
         self.gmtPlotter.setColorbarHorizontal(1)
         self.gmtPlotter.setColorbarTriangles(1)
         self.gmtPlotter.setColorbarPos(3.5, -0.5)
-        self.gmtPlotter.setColorbarSize(5, 0.25)
+        self.gmtPlotter.setColorbarSize(5, 0.15)
         self.gmtPlotter.setColorbarInterval(0.25)
         
         # convert to a GRD file
@@ -775,7 +775,7 @@ class Syn2D(Gtk.ApplicationWindow, Module):
         self.gmtPlotter.setColorbarHorizontal(1)
         self.gmtPlotter.setColorbarTriangles(1)
         self.gmtPlotter.setColorbarPos(3.5, -0.5)
-        self.gmtPlotter.setColorbarSize(5, 0.25)
+        self.gmtPlotter.setColorbarSize(5, 0.15)
         self.gmtPlotter.setColorbarInterval(0.25)
         
         # convert to a GRD file

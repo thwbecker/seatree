@@ -4,6 +4,7 @@
 	dimension iresolu(500000),ire2(500000)
 	dimension inew(500000),iold(500000),inewh(500000),ioldh(500000)
 	character filename*200,dummy*200,outpo*200,colorname*200
+	character cptline*200
 	integer iclo(100,3),ichi(100,3),rgb(3)
         integer use_cpt
 	dimension zlo(100),zhi(100)
@@ -44,8 +45,13 @@ c	read(1,*)dummy
         if(use_cpt.eq.1)then
 c--   read in the color palette table: one slice per record,
 c--   lower z, lower r g b, upper z, upper r g b
+c--   comment lines and the background, foreground and NaN color
+c--   lines (#, B, F, N) are skipped
            i=1
- 1         read(54,*,end=2)zlo(i),(iclo(i,k),k=1,3),
+ 1         read(54,'(a200)',end=2)cptline
+           if((cptline(1:1).eq.'#').or.(cptline(1:1).eq.'B').or.
+     &        (cptline(1:1).eq.'F').or.(cptline(1:1).eq.'N'))goto 1
+           read(cptline,*)zlo(i),(iclo(i,k),k=1,3),
      &          zhi(i),(ichi(i,k),k=1,3)
            i=i+1
            if(i.gt.100)stop 'blk2gmt: more than 99 slices in cpt file'

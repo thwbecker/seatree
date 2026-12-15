@@ -179,7 +179,7 @@ class FlowCalc(Module):
         # colorbar
         self.myPlotter.setColorbarN(50)
         self.myPlotter.setColorbarPos("3.5", "-.3")
-        self.myPlotter.setColorbarSize("3", ".25")
+        self.myPlotter.setColorbarSize("3", ".15")
         self.myPlotter.setColorbarHorizontal(True)
         self.myPlotter.setColorbarTriangles(True)
         self.myPlotter.setColormapInvert(True)  # Invert Roma colormap by default for HC
@@ -341,8 +341,8 @@ class FlowCalc(Module):
                 r2 = "N/A"
                 if self.verb > 0:
                     print(f"Warning: sh_corr (4-9) returned no output. Error: {result.stderr}")
-            self.myPlotter.plotText(f"0.05 -0.05 14 0 0 ML \"r@-1-20@- = {r1}\"")
-            self.myPlotter.plotText(f"0.80 -0.05 14 0 0 ML \"r@-4-9@- = {r2}\"")
+            self.myPlotter.plotText(f"0.05 -0.05 14 0 {self.myPlotter.getFontName()} ML \"r@-1-20@- = {r1}\"")
+            self.myPlotter.plotText(f"0.80 -0.05 14 0 {self.myPlotter.getFontName()} ML \"r@-4-9@- = {r2}\"")
 
         # Close ps file
         self.myPlotter.closePSFile()
@@ -555,13 +555,13 @@ class FlowCalc(Module):
 
             if self.myPlotter.addLabel:
                 # text labels
-                self.myPlotter.plotText(f"0.05 -0.05 14 0 0 ML \"z = {z} km\"")
+                self.myPlotter.plotText(f"0.05 -0.05 14 0 {self.myPlotter.getFontName()} ML \"z = {z} km\"")
                 if mode == 0:
-                    self.myPlotter.plotText(f"0.75 -0.05 14 0 0 ML \"@~\\341@~{type}@-h@-@~\\361@~ = {hmean} {units}\"")
+                    self.myPlotter.plotText(f"0.75 -0.05 14 0 {self.myPlotter.getFontName()} ML \"@~\\341@~{type}@-h@-@~\\361@~ = {hmean} {units}\"")
                 elif mode == 1:
-                    self.myPlotter.plotText(f"0.75 -0.05 14 0 0 ML \"@~\\341@~v@-hpol@-@~\\361@~ = {hmean} cm/yr\"")
+                    self.myPlotter.plotText(f"0.75 -0.05 14 0 {self.myPlotter.getFontName()} ML \"@~\\341@~v@-hpol@-@~\\361@~ = {hmean} cm/yr\"")
                 elif mode == 2:
-                    self.myPlotter.plotText(f"0.75 -0.05 14 0 0 ML \"@~\\341@~v@-htor@-@~\\361@~ = {hmean} cm/yr\"")
+                    self.myPlotter.plotText(f"0.75 -0.05 14 0 {self.myPlotter.getFontName()} ML \"@~\\341@~v@-htor@-@~\\361@~ = {hmean} cm/yr\"")
 
             # colorbar
             self.myPlotter.setColorbarInterval(scsp)

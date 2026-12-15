@@ -256,7 +256,9 @@ class GMTSettingsPanel:
 
         # plot width 
         pwidth = float(self.projectionEntryEnd.get_text())
-        myprojection = GMTProjection(self.projectCombo.get_active_text()[0], projection_clon, "", pwidth, "")
+        # the projection code is the first word of the entry, e.g. Kf for
+        # Eckert IV (not just its first character, which gives K, Eckert VI)
+        myprojection = GMTProjection(self.projectCombo.get_active_text().split()[0], projection_clon, "", pwidth, "")
         self.myPlotter.setMapProjection(myprojection)  # set the new projection
         
         # grid resolution
@@ -343,7 +345,7 @@ class GMTSettingsPanel:
         self.checkColormap(None)
         for i in range(len(self.projections)):
             proj = self.projections[i]
-            if self.gmtPlotter.projection.type == proj[0]:
+            if self.gmtPlotter.projection.type == proj.split()[0]:
                 self.projectCombo.set_active(i)
                 break
         

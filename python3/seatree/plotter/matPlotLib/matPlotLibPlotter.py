@@ -6,6 +6,17 @@ import os, sys
 
 # import PyLab/MatPlotLib
 import matplotlib
+# Palatino for all matplotlib text, as for the GMT plots (see
+# gmtWrapper.fontName); the first font in the list that is installed
+# is used, e.g. TeX Gyre Pagella (package tex-gyre) or P052
+# (fonts-urw-base35) on Linux
+matplotlib.rcParams['font.family'] = 'serif'
+matplotlib.rcParams['font.serif'] = ['Palatino', 'Palatino Linotype', 'TeX Gyre Pagella',
+                                     'URW Palladio L', 'P052', 'DejaVu Serif']
+matplotlib.rcParams['mathtext.fontset'] = 'custom'
+matplotlib.rcParams['mathtext.rm'] = 'serif'
+matplotlib.rcParams['mathtext.it'] = 'serif:italic'
+matplotlib.rcParams['mathtext.bf'] = 'serif:bold'
 
 from matplotlib.backends.backend_gtk4agg import FigureCanvasGTK4Agg as FigureCanvas
 import math, copy

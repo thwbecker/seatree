@@ -346,7 +346,7 @@ class Invert(Module):
         # Draw ColorBar
         self.myPlotter.setColorbarN(50)
         self.myPlotter.setColorbarPos("4.0i", "-.3i")
-        self.myPlotter.setColorbarSize("3i", ".25i")
+        self.myPlotter.setColorbarSize("3i", ".15i")
         self.myPlotter.setColorbarHorizontal(True)
         self.myPlotter.setColorbarTriangles(False)
         self.myPlotter.setColorbarInterval(5)
@@ -483,8 +483,8 @@ class Invert(Module):
         self.myPlotter.drawCoastline()
 
         if self.myPlotter.addLabel:
-            self.myPlotter.plotText("0.05 -0.05 14 0 0 ML \"VR = " + str(float(self.vr) * 100.) + " %\"")
-            self.myPlotter.plotText("0.8  -0.05 14 0 0 ML \"|x| = " + str(self.norm) + " \"")
+            self.myPlotter.plotText(f"0.05 -0.05 14 0 {self.myPlotter.getFontName()} ML \"VR = " + str(float(self.vr) * 100.) + " %\"")
+            self.myPlotter.plotText(f"0.8  -0.05 14 0 {self.myPlotter.getFontName()} ML \"|x| = " + str(self.norm) + " \"")
             self.myPlotter.drawColorbar()
         
         # Close PS File
