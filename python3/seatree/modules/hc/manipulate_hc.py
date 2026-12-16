@@ -4,8 +4,8 @@
 import math
 
 import sys,os
-# find path to SEATREE root path (python)
-path = os.path.abspath(os.path.dirname(sys.argv[0]) + os.sep + '..' + os.sep)
+# python3/seatree, independent of the script that was started
+path = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 
 class ManipulateXYData:
     """
@@ -218,11 +218,12 @@ class ManipulateXYData:
                 self.xmin /= 10.
             if max(self.datax) > self.xmax:
                 self.xmax *= 10.
-        else:                   # density or 
+        else:                   # density scaling: widen by a margin
+            margin = 0.1*(max(self.datax) - min(self.datax)) + 0.05
             if min(self.datax) < self.xmin:
-                self.xmin = self.datax *0.8
+                self.xmin = min(self.datax) - margin
             if max(self.datax) > self.xmax:
-                self.xmax = self.datay *1.2
+                self.xmax = max(self.datax) + margin
         
         # make layer plot
         self.xl, self.yl = self.get_layer_from_xy_data(self.datax,self.datay)
@@ -239,7 +240,7 @@ class ManipulateXYData:
             self.axis.plot(self.xl,self.yl,linewidth=3,color='blue')
             self.axis.plot(self.datax,self.datay,'o') # plot actual profile
 
-            self.axis.set_title('left mouse: move center: add right: remove point')
+            self.axis.set_title('mouse buttons - left: move, middle: add, right: remove point', fontsize='medium')
             self.axis.set_xlabel('scale factor')
 
         # fix the axes
@@ -256,7 +257,7 @@ class ManipulateXYData:
         add ornaments typical for the earth's mantle to the plot
         """
         self.axis.grid(True)
-        self.axis.set_title('left mouse: move center: add right: remove point')
+        self.axis.set_title('mouse buttons - left: move, middle: add, right: remove point', fontsize='medium')
         self.axis.set_ylabel('depth [km]')
         if self.plot_mode == 1:
             xoff = self.xmin*2.5
@@ -375,9 +376,9 @@ class ManipulateXYData:
             if len(val) != 2:
                 print('error file ', filename, ' appears to be in wrong format')
                 print('expecting')
-                if self.mode == 1:
+                if mode == 1:
                     print('radius[non_dim] viscosity[Pas]')
-                elif self.mode == 2:
+                elif mode == 2:
                     print('radius[non_dim] density_scale')
                 else:
                     print('unknown')
