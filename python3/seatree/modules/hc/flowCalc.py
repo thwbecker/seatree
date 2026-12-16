@@ -194,7 +194,7 @@ class FlowCalc(Module):
         self.myPlotter.setVectScaleShorterThanSize(.2)
         self.myPlotter.setVectColor(255, 165,0)
         self.myPlotter.setVectRegion(0, 350, -85, 85)
-        self.myPlotter.setVectOutlineWidth(.5)
+        self.myPlotter.setVectOutlineWidth(.25)
     
     def updateHCWrapper(self):
         self.myHCWrapper.dm = self.dm

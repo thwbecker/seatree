@@ -4,7 +4,8 @@ import math
 from seatree.util.scriptRunner import ScriptRunner, ScriptResult
 
 # find path to SEATREE root path (python)
-mainpath = os.path.abspath(os.path.join(os.path.dirname(sys.argv[0]), '..'))
+# python3/seatree, independent of the script that was started
+mainpath = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'))
 
 class GMTProjection:
     """
@@ -132,6 +133,9 @@ class GMTWrapper:
         # text plotted with plotText), set on every GMT command so that
         # it does not depend on a gmt.conf in the run or home directory
         self.fontName = "Palatino-Roman"
+        # pen for the map frame and the colorbar outline (GMT 6 default
+        # is 1.5p, which is heavy for the small plots shown in the GUI)
+        self.framePen = "0.75p"
 
         # colorbar variables
         self.colorbarN = 50
@@ -167,7 +171,7 @@ class GMTWrapper:
         self.vectXmax = 350
         self.vectYmin = -85
         self.vectYmax = 85
-        self.vectWidth = .5
+        self.vectWidth = .25  # vector outline pen width in points
         
         # adjust plot scales automatically?
         self.adjust = True
@@ -183,7 +187,10 @@ class GMTWrapper:
         # plate boundary variables
         self.drawPlateBounds = False
         self.pbFile = os.path.join(mainpath, "..", "data", "common", "nuvel.360.xy")
-        self.pbLinewidth = 5
+        # pen widths are in points. The values used to be given for
+        # GMT 4, which read plain numbers as 1/300 inch, so the old
+        # width of 5 corresponds to 1.2 points
+        self.pbLinewidth = 1.2
         self.pbColor = [0, 0, 128]
 
         self.error = ""
@@ -331,17 +338,28 @@ class GMTWrapper:
 
     def getFontOptions(self, command):
         """
-        Returns the GMT parameter overrides that set the font for a
-        command, or an empty string for commands that read or write the
-        GMT defaults (gmtset, gmtdefaults).
+        Returns the GMT parameter overrides that set the font and the
+        frame pen for a command, or an empty string for commands that
+        read or write the GMT defaults (gmtset, gmtdefaults).
         """
-        if not self.fontName or command in ('gmtset', 'gmtdefaults'):
+        if command in ('gmtset', 'gmtdefaults'):
             return ""
+        options = ""
         if self.gmt4:
-            return (f" --ANNOT_FONT_PRIMARY={self.fontName} --ANNOT_FONT_SECONDARY={self.fontName}"
-                    f" --LABEL_FONT={self.fontName} --HEADER_FONT={self.fontName}")
+            if self.fontName:
+                options += (f" --ANNOT_FONT_PRIMARY={self.fontName} --ANNOT_FONT_SECONDARY={self.fontName}"
+                            f" --LABEL_FONT={self.fontName} --HEADER_FONT={self.fontName}")
+            return options
         # GMT 6: FONT sets the font of all FONT_* parameters, keeping their sizes
-        return f" --FONT={self.fontName}"
+        if self.fontName:
+            options += f" --FONT={self.fontName}"
+        if self.framePen:
+            options += f" --MAP_FRAME_PEN={self.framePen}"
+        return options
+
+    def setFramePen(self, pen):
+        """ Sets the GMT pen for the map frame, e.g. 0.75p; empty for the GMT default """
+        self.framePen = pen
 
     def setFontName(self, fontName):
         """ Sets the font for all GMT text, e.g. Palatino-Roman """
